@@ -4,7 +4,7 @@ authors = [
     { name = "UnifyXperts", email = "support@unifyxperts.com"}
 ]
 description = "Compare carrier rates, buy labels and track parcels from ERPNext, with EasyPost"
-license = "MIT"
+license = "GPL-3.0-only"
 requires-python = ">=3.14"
 readme = "README.md"
 dynamic = ["version"]

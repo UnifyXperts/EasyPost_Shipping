@@ -3,7 +3,7 @@ app_title = "EasyPost Shipping"
 app_publisher = "UnifyXperts"
 app_description = "Compare carrier rates, buy labels and track parcels from ERPNext, with EasyPost"
 app_email = "support@unifyxperts.com"
-app_license = "mit"
+app_license = "gpl-3.0"
 app_logo_url = "/assets/easypost_shipping/images/logo.svg"
 
 add_to_apps_screen = [
