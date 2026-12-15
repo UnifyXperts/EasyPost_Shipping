@@ -32,6 +32,7 @@
   "default_pickup_contact",
   "military_section",
   "military_shipping_enabled",
+  "international_shipping_enabled",
   "shipping_charges_section",
   "add_shipping_charges",
   "shipping_markup_percent",
@@ -204,7 +205,7 @@
   {
    "fieldname": "military_section",
    "fieldtype": "Section Break",
-   "label": "Military Addresses"
+   "label": "Customs Forms"
   },
   {
    "default": "0",
@@ -212,6 +213,13 @@
    "fieldname": "military_shipping_enabled",
    "fieldtype": "Check",
    "label": "Ship to US Military Addresses"
+  },
+  {
+   "default": "0",
+   "description": "Allow rates and labels for a Shipment to another country. The app then sends a customs form with the Customs Tariff Number and the Country of Origin of each Item, and the Description of Content is required on such a Shipment. When this is off, Compare Rates refuses these addresses.",
+   "fieldname": "international_shipping_enabled",
+   "fieldtype": "Check",
+   "label": "Ship to Other Countries"
   },
   {
    "description": "Charge the customer for shipping, as a row of Sales Taxes and Charges on the Shipping Charge Account.",
@@ -354,7 +362,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-11-12 18:00:00.000000",
+ "modified": "2026-12-15 14:53:35.794303",
  "modified_by": "Administrator",
  "module": "Easypost Shipping",
  "name": "EasyPost Settings",

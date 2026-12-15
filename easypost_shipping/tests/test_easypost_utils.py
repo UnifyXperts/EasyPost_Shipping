@@ -236,18 +236,6 @@ class TestCustomsReason(UnitTestCase):
 			get_customs_reason(self.US, {"country": "CA", "state": "ON", "city": "Toronto"}), "international"
 		)
 
-	def test_the_check_stops_another_country_with_a_message_the_user_can_act_on(self):
-		import frappe
-
-		from easypost_shipping.easypost_shipping.shipping import check_no_customs_needed
-
-		with self.assertRaises(frappe.ValidationError):
-			check_no_customs_needed(self.US, {"country": "CA", "state": "ON", "city": "Toronto"})
-		self.assertIn("Add Label Made Elsewhere", frappe.message_log[-1]["message"])
-		frappe.clear_messages()
-
-		check_no_customs_needed(self.US, {"country": "US", "state": "AP", "city": "FPO"})
-
 
 class TestMilitaryCustoms(UnitTestCase):
 	def test_military_addresses_are_found_by_state_or_city(self):

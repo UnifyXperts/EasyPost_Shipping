@@ -46,13 +46,15 @@ Each option is in **EasyPost Settings**, and it is off until you turn it on.
 | Default Pickup Contact | Fills the pickup contact of a new Shipment. |
 | Send Tracking Emails | Once a day, emails each customer the tracking of their Shipments, with an Email Template that you choose. |
 | Bill Customer Shipping Accounts | Bills a label to the carrier account of the customer. Without an account, the label is blocked, or the user confirms. |
-| Military Shipping | Ships to APO, FPO and DPO addresses, with the customs forms. |
+| Military Shipping | Ships to APO, FPO and DPO addresses, with a customs form. |
+| Ship to Other Countries | Ships to addresses in other countries, with a customs form. Each item carries the Customs Tariff Number and the Country of Origin of its Item. |
 | Add Shipping Charges | Adds the rate plus a markup to the Sales Order as a charge. The invoices share it by weight or by value, or the first invoice takes it all. |
 
 ## Limits
 
-- **Shipments to another country:** the app does not send customs details yet, so it refuses these Shipments. Book the label on the carrier site, then click **Tools > Add Label Made Elsewhere** on the Shipment. The app then tracks the parcel.
-- **US military addresses** (APO, FPO and DPO) get their customs details, when **Military Shipping** is on.
+- **One description for each Shipment:** the customs form describes every item with the Description of Content of the Shipment. An estimate on a Quotation or a Sales Order uses the Item Name of each item.
+- **Duties and taxes:** the rates are for the transport only. The app does not quote the duties or the taxes of the destination country.
+- **Restricted goods:** the customs form declares no restriction. For goods that need a license, a permit or an inspection, book the label on the carrier site. Then click **Tools > Add Label Made Elsewhere** on the Shipment, and the app tracks the parcel.
 
 ## Requirements
 

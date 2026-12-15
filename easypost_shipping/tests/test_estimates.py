@@ -198,6 +198,21 @@ class TestEstimates(IntegrationTestCase):
 		rates, _request = self.get_rates(to_address=FPO)
 		self.assertEqual(len(rates), 2)
 
+	def test_an_estimate_to_another_country_sends_a_customs_form_of_the_order(self):
+		toronto = {"name": "John Roe", "country": "CA", "state": "ON", "city": "Toronto"}
+		frappe.db.set_single_value("EasyPost Settings", "international_shipping_enabled", 1)
+		frappe.clear_document_cache("EasyPost Settings")
+
+		rates, request = self.get_rates(to_address=toronto)
+
+		form = request.call_args.kwargs["json"]["shipment"]["customs_info"]
+		self.assertEqual(len(rates), 2)
+		self.assertEqual(form["customs_items"][0]["quantity"], 3)
+		self.assertEqual(form["customs_items"][0]["weight"], 96.0)
+
+		_rates, request = self.get_rates()
+		self.assertNotIn("customs_info", request.call_args.kwargs["json"]["shipment"])
+
 	def test_the_number_of_boxes_is_checked(self):
 		for boxes in (0, -1, estimates.MAX_BOXES + 1):
 			with self.assertRaises(frappe.ValidationError):
