@@ -1,9 +1,20 @@
 app_name = "easypost_shipping"
 app_title = "EasyPost Shipping"
 app_publisher = "UnifyXperts"
-app_description = "EasyPost shipping integration for ERPNext"
+app_description = "Compare carrier rates, buy labels and track parcels from ERPNext, with EasyPost"
 app_email = "support@unifyxperts.com"
-app_license = "mit"
+app_license = "gpl-3.0"
+app_logo_url = "/assets/easypost_shipping/images/logo.svg"
+
+add_to_apps_screen = [
+	{
+		"name": app_name,
+		"logo": app_logo_url,
+		"title": app_title,
+		"route": "/desk/easypost-settings",
+		"has_permission": "easypost_shipping.permissions.can_open_app",
+	}
+]
 
 required_apps = ["erpnext"]
 

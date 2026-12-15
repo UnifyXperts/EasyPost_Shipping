@@ -1,0 +1,54 @@
+name: Bug report
+description: Something in the app does not work as the user guide says.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report a security problem here. See SECURITY.md.
+        Remove API keys, carrier account numbers, customer names, emails and addresses from what you paste.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, and what the app did.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The settings that you use, and the steps. For a Shipment, give the carrier, the service, the parcels and the countries of the two addresses.
+      placeholder: |
+        1. Turn on Bill Customer Shipping Accounts in EasyPost Settings.
+        2. Make a Shipment with two parcels from a Delivery Note.
+        3. Click Fetch Shipping Rates.
+    validations:
+      required: true
+  - type: textarea
+    id: error-log
+    attributes:
+      label: Error Log or EasyPost Log
+      description: The title and the text of the Error Log, or the response of the EasyPost Log, if there is one.
+      render: text
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: From bench version, or the commit.
+      placeholder: easypost_shipping 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: frappe-version
+    attributes:
+      label: Frappe and ERPNext versions
+      placeholder: Frappe 16.65.0, ERPNext 16.63.0
+    validations:
+      required: true

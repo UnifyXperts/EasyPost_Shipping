@@ -1,0 +1,26 @@
+name: Feature request
+description: A new option, or a change to what the app does.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: A new feature is an option in EasyPost Settings, off by default.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What you cannot do now, and why it matters for your shipping.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What the app should do. Name the carriers, the EasyPost features and the ERPNext documents that it uses.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do now
+      description: How you work around the problem today, if you do.
