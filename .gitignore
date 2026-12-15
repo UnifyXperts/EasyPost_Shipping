@@ -59,3 +59,4 @@ jspm_packages/
 
 # Local instructions for Claude Code
 CLAUDE.md
+.claude/
