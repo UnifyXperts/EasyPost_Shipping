@@ -276,7 +276,7 @@
   },
   {
    "default": "0",
-   "description": "Every day at the time below, email each customer the tracking of the Shipments that were not emailed yet. Shopify orders are skipped. Nothing is sent while Use Test Environment is on.",
+   "description": "Every day at the time below, email each customer the tracking of the Shipments that were not emailed yet. A Shipment that another app emails itself, such as a store order, is skipped. Nothing is sent while Use Test Environment is on.",
    "fieldname": "send_tracking_emails",
    "fieldtype": "Check",
    "label": "Send Tracking Emails"

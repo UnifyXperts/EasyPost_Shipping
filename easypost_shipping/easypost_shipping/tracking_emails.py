@@ -127,15 +127,10 @@ def send_tracking_email(shipment: str, force: bool = False) -> str:
 	if not force and doc.awb_number == doc.tracking_email_awb:
 		return doc.tracking_email_status
 
-	marketplace = get_marketplace(doc)
-	if marketplace and not force:
-		# The marketplace emails its customer itself, and this order is not sent again.
-		return save_result(
-			doc,
-			"Skipped",
-			_("The order is from {0}. The marketplace sends its own email.").format(marketplace),
-			done=True,
-		)
+	reason = None if force else get_skip_reason(doc)
+	if reason:
+		# Another app sends this email itself, and this Shipment is not sent again.
+		return save_result(doc, "Skipped", reason, done=True)
 
 	if not doc.tracking_email_address:
 		# Not a fault of the system, and not tried again until the Shipment has an address: no Error Log.
@@ -192,30 +187,17 @@ def save_result(
 	return status
 
 
-def get_marketplace(doc) -> str | None:
-	"""The marketplace of the Sales Orders on the Shipment, or None. Needs the Marketplace field of the Sales Order."""
-	if not frappe.get_meta("Sales Order").has_field("marketplace"):
-		return None
+def get_skip_reason(doc) -> str | None:
+	"""Why not to send the email of this Shipment, or None to send it.
 
-	delivery_notes = [row.delivery_note for row in doc.shipment_delivery_note if row.delivery_note]
-	if not delivery_notes:
-		return None
-
-	marketplaces = frappe.get_all(
-		"Delivery Note Item",
-		filters={"parent": ["in", delivery_notes], "against_sales_order": ["is", "set"]},
-		pluck="against_sales_order",
-	)
-	if not marketplaces:
-		return None
-
-	found = frappe.get_all(
-		"Sales Order",
-		filters={"name": ["in", marketplaces], "marketplace": ["is", "set"]},
-		pluck="marketplace",
-		limit=1,
-	)
-	return found[0] if found else None
+	An app that emails its own customers, such as a store integration, adds a function to the
+	`easypost_skip_tracking_email` hook. The function takes the Shipment and returns a reason, or None.
+	"""
+	for method in frappe.get_hooks("easypost_skip_tracking_email"):
+		reason = frappe.get_attr(method)(doc)
+		if reason:
+			return reason
+	return None
 
 
 def get_context(doc) -> dict:
@@ -249,7 +231,7 @@ def get_context(doc) -> dict:
 
 
 def get_tracking(awb_number: str, tracking_url: str | None) -> list[dict]:
-	"""One entry for each parcel. A link goes with a number only when the counts match, as for Shopify."""
+	"""One entry for each parcel. A link goes with a number only when the counts of numbers and links match."""
 	numbers = [number.strip() for number in awb_number.split(",") if number.strip()]
 	urls = [url.strip() for url in (tracking_url or "").split(",") if url.strip()]
 	if len(urls) != len(numbers):

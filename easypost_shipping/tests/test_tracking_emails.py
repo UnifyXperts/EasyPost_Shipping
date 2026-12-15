@@ -10,6 +10,12 @@ from easypost_shipping.easypost_shipping import tracking_emails
 from easypost_shipping.easypost_shipping.tracking_emails import get_tracking
 
 MAKE = "easypost_shipping.easypost_shipping.tracking_emails.make"
+SKIP_HOOK = "easypost_shipping.tests.test_tracking_emails.skip_every_shipment"
+SKIP_REASON = "The store emails this customer."
+
+
+def skip_every_shipment(doc) -> str:
+	return SKIP_REASON
 
 
 class TestTrackingPairs(UnitTestCase):
@@ -133,13 +139,20 @@ class TestTrackingEmails(IntegrationTestCase):
 			frappe.get_meta("EasyPost Settings").get_field("tracking_email_max_tries").default, "3"
 		)
 
-	def test_marketplace_order_is_skipped_but_button_can_force(self):
+	def test_a_shipment_that_a_hook_skips_is_not_sent_but_the_button_can_force(self):
 		name = self.make_shipment("M1")
-		with patch(MAKE) as make, patch.object(tracking_emails, "get_marketplace", return_value="Shopify"):
+		with patch(MAKE) as make, patch.object(tracking_emails, "get_skip_reason", return_value=SKIP_REASON):
 			self.assertEqual(tracking_emails.send_tracking_email(name), "Skipped")
+			self.assertEqual(frappe.db.get_value("Shipment", name, "tracking_email_note"), SKIP_REASON)
 			make.assert_not_called()
 			self.assertNotIn(name, tracking_emails.get_pending_shipments(3))
 			self.assertEqual(tracking_emails.send_tracking_email(name, force=True), "Sent")
+
+	def test_the_skip_reason_comes_from_the_hook_of_another_app(self):
+		with patch.object(tracking_emails.frappe, "get_hooks", return_value=[SKIP_HOOK]):
+			self.assertEqual(tracking_emails.get_skip_reason(None), SKIP_REASON)
+		with patch.object(tracking_emails.frappe, "get_hooks", return_value=[]):
+			self.assertIsNone(tracking_emails.get_skip_reason(None))
 
 	def test_job_runs_once_a_day_at_the_set_time(self):
 		settings = frappe.get_single("EasyPost Settings")
