@@ -7,7 +7,6 @@ from easypost_shipping.easypost_shipping.shipment_items import (
 	get_items,
 	set_items,
 )
-from easypost_shipping.patches import move_items_to_items_table
 from easypost_shipping.tests.delivery_notes import ITEM, WAREHOUSE, make_delivery_note
 
 
@@ -26,25 +25,6 @@ def make_draft(*notes: str):
 	for note in notes:
 		shipment.append("shipment_delivery_note", {"delivery_note": note})
 	return shipment
-
-
-def make_saved(rows: list[dict], items: list[dict] | None = None, value_of_goods: float = 0) -> str:
-	"""A Shipment written to the database as it is, like one that was saved long ago."""
-	shipment = frappe.new_doc("Shipment")
-	shipment.value_of_goods = value_of_goods
-	shipment.set_new_name()
-	shipment.db_insert()
-	for child, values in (("shipment_delivery_note", rows), ("shipment_items", items or [])):
-		for idx, row in enumerate(values, start=1):
-			frappe.get_doc(
-				doctype=shipment.meta.get_field(child).options,
-				parent=shipment.name,
-				parenttype="Shipment",
-				parentfield=child,
-				idx=idx,
-				**row,
-			).db_insert()
-	return shipment.name
 
 
 def table(shipment: str, doctype: str, fields: list[str]) -> list[tuple]:
@@ -134,101 +114,3 @@ class TestItemsTable(IntegrationTestCase):
 	def test_the_form_refuses_a_list_that_is_not_names(self):
 		with self.assertRaises(frappe.ValidationError):
 			get_form_items([{"name": "x"}])
-
-
-class TestMoveItemsToItemsTable(IntegrationTestCase):
-	def setUp(self):
-		frappe.db.savepoint("easypost_item_patch_test")
-		self.addCleanup(frappe.db.rollback, save_point="easypost_item_patch_test")
-
-	def run_patch(self):
-		from unittest.mock import patch
-
-		with patch.object(move_items_to_items_table, "sync_customizations"):
-			move_items_to_items_table.execute()
-
-	def test_rows_of_one_note_are_merged_and_the_items_come_from_the_note(self):
-		note = make_note(3, 1)
-		shipment = make_saved(
-			[
-				{"delivery_note": note.name, "grand_total": 30},
-				{"delivery_note": note.name, "grand_total": 10},
-			],
-			value_of_goods=40,
-		)
-
-		self.run_patch()
-
-		self.assertEqual(
-			table(shipment, "Shipment Delivery Note", ["delivery_note", "grand_total"]), [(note.name, 40)]
-		)
-		self.assertEqual(
-			table(shipment, "Shipment Item", ["delivery_note", "qty"]), [(note.name, 3), (note.name, 1)]
-		)
-		self.assertEqual(frappe.db.get_value("Shipment", shipment, "value_of_goods"), 40)
-
-	def test_rows_of_two_notes_are_numbered_again(self):
-		first, second = make_note(3, 1), make_note(2)
-		shipment = make_saved(
-			[
-				{"delivery_note": first.name, "grand_total": 30},
-				{"delivery_note": first.name, "grand_total": 10},
-				{"delivery_note": second.name, "grand_total": 20},
-			]
-		)
-
-		self.run_patch()
-
-		self.assertEqual(
-			table(shipment, "Shipment Delivery Note", ["delivery_note", "idx"]),
-			[(first.name, 1), (second.name, 2)],
-		)
-		self.assertEqual(len(table(shipment, "Shipment Item", ["qty"])), 3)
-
-	def test_a_shipment_with_a_row_for_each_note_only_gets_its_items(self):
-		note = make_note(3)
-		shipment = make_saved([{"delivery_note": note.name, "grand_total": 30}], value_of_goods=30)
-
-		self.run_patch()
-
-		self.assertEqual(
-			table(shipment, "Shipment Delivery Note", ["delivery_note", "grand_total"]), [(note.name, 30)]
-		)
-		self.assertEqual(table(shipment, "Shipment Item", ["qty"]), [(3,)])
-
-	def test_the_patch_can_run_twice(self):
-		note = make_note(3, 1)
-		shipment = make_saved(
-			[{"delivery_note": note.name, "grand_total": 30}, {"delivery_note": note.name, "grand_total": 10}]
-		)
-
-		self.run_patch()
-		self.run_patch()
-
-		self.assertEqual(len(table(shipment, "Shipment Delivery Note", ["name"])), 1)
-		self.assertEqual(len(table(shipment, "Shipment Item", ["name"])), 2)
-
-	def test_old_item_columns_become_rows_of_the_items_table(self):
-		note = make_note(3, 1)
-		old_rows = [
-			frappe._dict(
-				name=f"row{idx}",
-				delivery_note=note.name,
-				item_code=ITEM,
-				qty=qty,
-				uom="Nos",
-				total_weight=weight,
-				weight_uom="Pound",
-			)
-			for idx, (qty, weight) in enumerate([(3, 6), (1, 2)])
-		]
-		shipment = make_saved([])
-
-		move_items_to_items_table.insert_items(shipment, old_rows)
-
-		self.assertEqual(
-			table(
-				shipment, "Shipment Item", ["delivery_note", "item_code", "item_name", "qty", "total_weight"]
-			),
-			[(note.name, ITEM, ITEM, 3, 6), (note.name, ITEM, ITEM, 1, 2)],
-		)

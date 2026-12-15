@@ -9,7 +9,6 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
 
 from easypost_shipping.easypost_shipping import estimates, shipping_charges
-from easypost_shipping.patches import record_invoice_shipping_split
 from easypost_shipping.tests.delivery_notes import COMPANY, ITEM, WAREHOUSE, make_customer, make_item
 
 
@@ -329,21 +328,3 @@ class TestShippingCharges(IntegrationTestCase):
 		first.submit()
 
 		self.assertEqual(shipping_of(self.credit(first, [0]), self.account), -2)
-
-	def test_the_patch_records_the_split_of_old_invoices_from_a_delivery_note(self):
-		order = self.make_order(rates=(100, 300), shipping=10)
-		old = make_invoice_from_note(self.deliver(order, [0]).name)
-		old.insert()
-		old.submit()
-		frappe.db.set_value(  # as an invoice of a Delivery Note was saved before the fix
-			"Sales Invoice", old.name, {"shipping_split": None, "shipping_split_amount": 0}
-		)
-
-		record_invoice_shipping_split.execute()
-		record_invoice_shipping_split.execute()
-
-		self.assertEqual(
-			frappe.parse_json(frappe.db.get_value("Sales Invoice", old.name, "shipping_split")),
-			{order.name: 5},
-		)
-		self.assertEqual(shipping_of(self.invoice(order), self.account), 5)

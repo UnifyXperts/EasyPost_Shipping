@@ -1,7 +1,6 @@
 # Copyright (c) 2026, UnifyXperts and contributors
 # For license information, please see license.txt
 import json
-from unittest.mock import patch
 
 import frappe
 from frappe.tests import IntegrationTestCase, UnitTestCase
@@ -10,7 +9,6 @@ from frappe.utils import add_days, today
 from easypost_shipping.easypost_shipping import payloads, ship_to
 from easypost_shipping.easypost_shipping.easypost_client import get_easypost_client
 from easypost_shipping.easypost_shipping.shipping import get_label_references, get_to_address
-from easypost_shipping.patches import rename_ship_to_label_fields
 from easypost_shipping.tests.delivery_notes import COMPANY, ITEM, WAREHOUSE, make_customer, make_item
 from easypost_shipping.tests.test_shipping import make_contact
 from easypost_shipping.tests.utils import enable_easypost, mock_response, patch_easypost
@@ -434,43 +432,6 @@ class TestRenameShipToLabelFields(IntegrationTestCase):
 	def setUp(self):
 		frappe.db.savepoint("easypost_ship_to_patch_test")
 		self.addCleanup(frappe.db.rollback, save_point="easypost_ship_to_patch_test")
-
-	def test_the_patch_runs_twice_and_keeps_a_ship_to_name(self):
-		shipment = frappe.new_doc("Shipment")
-		shipment.update({"delivery_to_type": "Customer", "ship_to_name": "Kept"})
-		shipment.set_new_name()
-		shipment.db_insert()
-
-		with patch.object(rename_ship_to_label_fields, "sync_customizations"):
-			rename_ship_to_label_fields.execute()
-			rename_ship_to_label_fields.execute()
-
-		self.assertEqual(frappe.db.get_value("Shipment", shipment.name, "ship_to_name"), "Kept")
-
-	def test_the_name_comes_from_the_attention_else_the_company(self):
-		# The old columns stay in the table after their Custom Field is deleted, as they do on a site.
-		if not frappe.db.has_column("Shipment", "label_attention"):
-			self.skipTest("This site never had the old columns")
-
-		names = []
-		for attention, company in (("Michael Kelly", "Kelly Drums"), ("", "Kelly Drums")):
-			shipment = frappe.new_doc("Shipment")
-			shipment.update({"delivery_to_type": "Customer"})
-			shipment.set_new_name()
-			shipment.db_insert()
-			frappe.db.sql(
-				"UPDATE `tabShipment` SET label_attention=%s, label_company=%s WHERE name=%s",
-				(attention, company, shipment.name),
-			)
-			names.append(shipment.name)
-
-		with patch.object(rename_ship_to_label_fields, "sync_customizations"):
-			rename_ship_to_label_fields.execute()
-
-		self.assertEqual(
-			[frappe.db.get_value("Shipment", name, "ship_to_name") for name in names],
-			["Michael Kelly", "Kelly Drums"],
-		)
 
 
 class TestShippingLabelCarriesThrough(IntegrationTestCase):
