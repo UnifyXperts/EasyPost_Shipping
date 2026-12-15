@@ -1,6 +1,6 @@
 # Copyright (c) 2026, UnifyXperts and contributors
 # For license information, please see license.txt
-"""The Sales Order of a Shipment: `custom_sales_order`, with its Customer PO and Marketplace Order ID.
+"""The Sales Order of a Shipment: `custom_sales_order`, with its Customer PO.
 
 A Shipment gets its Delivery Notes in many ways: Create > Shipment on a Delivery Note, the Delivery
 Note table of a new Shipment, or the API. So the link is set on every save, whichever way the Shipment
@@ -10,8 +10,8 @@ A Shipment has one link, so it holds the first Sales Order of its Delivery Notes
 are of more than one Sales Order, a message says so. A Shipment without a Delivery Note keeps the Sales
 Order that the user selected.
 
-The Customer PO (`po_no`) and the Marketplace Order ID (Marketplace app) are copied from the Sales Order
-here, not with `fetch_from`, because a site without the Marketplace app has no such field to fetch.
+The Customer PO (`po_no`) is copied from the Sales Order here, not with `fetch_from`, because the user can
+change it.
 """
 
 import frappe
@@ -24,7 +24,6 @@ def set_sales_order(doc, method=None):
 	The Sales Order and the Customer PO can be changed by the user, so a value that was changed stays:
 	- The Sales Order is set from the Delivery Notes when it is empty, and when the Delivery Notes changed.
 	- The Customer PO is set from the Sales Order when it is empty, and when the Sales Order changed.
-	- The Marketplace Order ID is read-only, so it always follows the Sales Order.
 	"""
 	delivery_notes = [row.delivery_note for row in doc.shipment_delivery_note if row.delivery_note]
 	orders = get_sales_orders(delivery_notes)
@@ -43,7 +42,6 @@ def set_sales_order(doc, method=None):
 	details = get_order_details(doc.custom_sales_order)
 	if not doc.custom_customer_po or has_changed(doc, "custom_sales_order"):
 		doc.custom_customer_po = details["customer_po"]
-	doc.custom_marketplace_order_id = details["marketplace_order_id"]
 
 
 def has_changed(doc, fieldname: str) -> bool:
@@ -112,20 +110,6 @@ def get_sales_orders(delivery_notes: list[str]) -> list[str]:
 
 
 def get_order_details(sales_order: str | None) -> dict:
-	"""The Customer PO and the Marketplace Order ID of a Sales Order. Empty without one."""
-	details = {"customer_po": None, "marketplace_order_id": None}
-	if not sales_order:
-		return details
-
-	fields = ["po_no"]
-	has_marketplace = frappe.get_meta("Sales Order").has_field("marketplace_order_id")
-	if has_marketplace:
-		fields.append("marketplace_order_id")
-
-	values = frappe.db.get_value("Sales Order", sales_order, fields, as_dict=True)
-	if values:
-		details["customer_po"] = values.po_no or None
-		details["marketplace_order_id"] = (
-			(values.get("marketplace_order_id") or None) if has_marketplace else None
-		)
-	return details
+	"""The Customer PO of a Sales Order. Empty without one."""
+	customer_po = frappe.db.get_value("Sales Order", sales_order, "po_no") if sales_order else None
+	return {"customer_po": customer_po or None}

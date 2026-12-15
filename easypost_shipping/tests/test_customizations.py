@@ -110,7 +110,6 @@ class TestSyncedCustomizations(IntegrationTestCase):
 				"custom_sales_order",
 				"sales_order_column",
 				"custom_customer_po",
-				"custom_marketplace_order_id",
 			],
 		)
 
@@ -185,7 +184,6 @@ class TestShipmentListColumns(IntegrationTestCase):
 		for fieldname in (
 			"custom_sales_order",
 			"custom_customer_po",
-			"custom_marketplace_order_id",
 			"awb_number",
 		):
 			self.assertIn(fieldname, columns)

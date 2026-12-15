@@ -141,7 +141,7 @@ frappe.ui.form.on("Shipment", {
 		frm.events.set_customs_requirements(frm);
 	},
 
-	// The Sales Order of the Delivery Notes, with its Customer PO and Marketplace Order ID.
+	// The Sales Order of the Delivery Notes, with its Customer PO.
 	set_sales_order: function (frm) {
 		const delivery_notes = frm.doc.shipment_delivery_note
 			.map((row) => row.delivery_note)
@@ -164,7 +164,6 @@ frappe.ui.form.on("Shipment", {
 		const order_changed = (frm.doc.custom_sales_order || null) !== (sales_order || null);
 		const values = {
 			custom_sales_order: sales_order || null,
-			custom_marketplace_order_id: details.marketplace_order_id || null,
 		};
 		if (order_changed || !frm.doc.custom_customer_po) {
 			values.custom_customer_po = details.customer_po || null;
@@ -175,7 +174,7 @@ frappe.ui.form.on("Shipment", {
 		if (changed.length) frm.set_value(Object.fromEntries(changed));
 	},
 
-	// The user selected another Sales Order: its Customer PO and Marketplace Order ID replace the old ones.
+	// The user selected another Sales Order: its Customer PO replaces the old one.
 	custom_sales_order: function (frm) {
 		frappe
 			.xcall(`${SALES_ORDER_METHODS}.get_form_details`, {

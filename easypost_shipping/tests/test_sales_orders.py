@@ -73,8 +73,8 @@ class TestShipmentSalesOrder(IntegrationTestCase):
 
 		self.assertEqual((shipment.custom_sales_order, shipment.custom_customer_po), (order.name, "PO-5"))
 
-	def test_the_customer_po_and_the_marketplace_id_follow_the_sales_order(self):
-		order = make_sales_order("PO-9", marketplace_order_id="#1001")
+	def test_the_customer_po_follows_the_sales_order(self):
+		order = make_sales_order("PO-9")
 		note = make_note(order.name)
 		shipment = make_shipment(submit=False)
 
@@ -82,15 +82,11 @@ class TestShipmentSalesOrder(IntegrationTestCase):
 		shipment.save()
 
 		self.assertEqual((shipment.custom_sales_order, shipment.custom_customer_po), (order.name, "PO-9"))
-		if frappe.get_meta("Sales Order").has_field("marketplace_order_id"):
-			self.assertEqual(shipment.custom_marketplace_order_id, "#1001")
-		else:
-			self.assertFalse(shipment.custom_marketplace_order_id)
 
 		shipment.set("shipment_delivery_note", [])
 		shipment.custom_sales_order = None
 		shipment.save()
-		self.assertEqual((shipment.custom_customer_po, shipment.custom_marketplace_order_id), (None, None))
+		self.assertIsNone(shipment.custom_customer_po)
 
 	def test_a_new_shipment_gets_the_sales_order_when_it_is_inserted(self):
 		order = make_sales_order("PO-N")
@@ -103,18 +99,15 @@ class TestShipmentSalesOrder(IntegrationTestCase):
 		self.assertEqual((new.custom_sales_order, new.custom_customer_po), (order.name, "PO-N"))
 
 	def test_the_details_of_a_sales_order_that_is_not_there_are_empty(self):
-		self.assertEqual(
-			get_order_details("SO-NOT-THERE"), {"customer_po": None, "marketplace_order_id": None}
-		)
-		self.assertEqual(get_order_details(None), {"customer_po": None, "marketplace_order_id": None})
+		self.assertEqual(get_order_details("SO-NOT-THERE"), {"customer_po": None})
+		self.assertEqual(get_order_details(None), {"customer_po": None})
 
-	def test_only_the_marketplace_order_id_is_read_only(self):
+	def test_the_sales_order_and_the_customer_po_can_be_changed(self):
 		meta = frappe.get_meta("Shipment")
-		self.assertEqual(meta.get_field("custom_marketplace_order_id").read_only, 1)
 		self.assertEqual(meta.get_field("custom_customer_po").read_only, 0)
 		link = meta.get_field("custom_sales_order")
 		self.assertEqual((link.options, link.read_only, link.read_only_depends_on), ("Sales Order", 0, None))
-		for fieldname in ("custom_sales_order", "custom_customer_po", "custom_marketplace_order_id"):
+		for fieldname in ("custom_sales_order", "custom_customer_po"):
 			self.assertEqual(meta.get_field(fieldname).in_list_view, 1, fieldname)
 		self.assertFalse(meta.has_field("custom_sales_order_references"))
 
@@ -184,8 +177,8 @@ class TestShipmentSalesOrder(IntegrationTestCase):
 		self.assertIsNone(get_sales_order_details([note.name]))
 
 
-def make_sales_order(customer_po: str, **values):
-	"""A draft Sales Order with a Customer PO. Marketplace values are set only on a site that has the field."""
+def make_sales_order(customer_po: str):
+	"""A draft Sales Order with a Customer PO."""
 	make_item(weight_per_unit=2, weight_uom="Pound")
 	order = frappe.get_doc(
 		doctype="Sales Order",
@@ -196,11 +189,6 @@ def make_sales_order(customer_po: str, **values):
 		po_no=customer_po,
 		items=[{"item_code": ITEM, "qty": 1, "rate": 10, "warehouse": WAREHOUSE}],
 	).insert()
-	if frappe.get_meta("Sales Order").has_field("marketplace_order_id"):
-		# set_value skips the link check: the test makes no Marketplace Order ID record
-		frappe.db.set_value(
-			"Sales Order", order.name, "marketplace_order_id", values.get("marketplace_order_id")
-		)
 	return order
 
 
