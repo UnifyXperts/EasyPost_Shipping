@@ -1,9 +1,9 @@
-"""Draft Delivery Notes and Packing Slips for tests. They use this site's company and warehouse."""
+"""Draft Delivery Notes and Packing Slips for tests. They use the test company and its warehouse."""
 
 import frappe
 
-COMPANY = "Push Plastic"
-WAREHOUSE = "Finished Goods - PP"
+COMPANY = "_Test EasyPost Company"
+WAREHOUSE = "Finished Goods - TEC"
 ITEM = "_Test EP Item"
 CUSTOMER = "_Test EP Customer"
 

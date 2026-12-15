@@ -17,7 +17,13 @@ from easypost_shipping.tests.utils import enable_easypost, mock_response, patch_
 
 DOCTYPES = ("Quotation", "Sales Order", "Delivery Note", "Sales Invoice", "Shipment")
 LABEL_FIELDS = (*ship_to.FILLED_FIELDS, *ship_to.REFERENCE_FIELDS)
-FROM = {"name": "Jane Doe", "company": "Push Plastic", "country": "US", "state": "AR", "city": "Springdale"}
+FROM = {
+	"name": "Jane Doe",
+	"company": "Northwind Outfitters",
+	"country": "US",
+	"state": "AR",
+	"city": "Springdale",
+}
 BASE = {
 	"name": "MSC Buyer",
 	"company": "MSC",
