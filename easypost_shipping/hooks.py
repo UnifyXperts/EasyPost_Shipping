@@ -1,7 +1,7 @@
 app_name = "easypost_shipping"
 app_title = "EasyPost Shipping"
 app_publisher = "UnifyXperts"
-app_description = "EasyPost shipping integration for ERPNext"
+app_description = "Compare carrier rates, buy labels and track parcels from ERPNext, with EasyPost"
 app_email = "support@unifyxperts.com"
 app_license = "mit"
 
