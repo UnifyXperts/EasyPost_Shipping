@@ -45,7 +45,7 @@ The **Items** table is below it. You cannot edit it. It has one row for each ite
 
 The app fills the Items table when you add or remove a Delivery Note, and when you save the draft. A submitted Shipment keeps its Items.
 
-The section also shows the **Sales Order** of the Delivery Notes as a link, with its **Customer PO** and its **Marketplace Order ID**, for example the Shopify order number. The app fills them when you add a Delivery Note and when you save. You can select another **Sales Order**, and then the **Customer PO** and the **Marketplace Order ID** come from it. You can also type another **Customer PO**, and it stays. The **Marketplace Order ID** cannot be changed. When you add or remove a Delivery Note, the link shows the Sales Order of the notes again. When the Delivery Notes are of more than one Sales Order, the link shows the first one, and a message names the others. The three fields are also columns that you can add to the Shipment list, to find a Shipment by its order, its PO or its tracking number.
+The section also shows the **Sales Order** of the Delivery Notes as a link, with its **Customer PO**. The app fills them when you add a Delivery Note and when you save. You can select another **Sales Order**, and then the **Customer PO** comes from it. You can also type another **Customer PO**, and it stays. When you add or remove a Delivery Note, the link shows the Sales Order of the notes again. When the Delivery Notes are of more than one Sales Order, the link shows the first one, and a message names the others. The two fields are also columns that you can add to the Shipment list, to find a Shipment by its order, its PO or its tracking number.
 
 An item with a weight of 0 has no **Weight Per Unit** on the Item. Set it on the Item.
 
@@ -175,7 +175,7 @@ The app can email the tracking to the customer once a day. The setup is in [Easy
 | Tracking Email | Meaning |
 | --- | --- |
 | Sent | The customer got the email. It is in the timeline of the Shipment. |
-| Skipped | The order is from a marketplace, such as Shopify. The marketplace sends its own email. |
+| Skipped | Another app emails this customer itself, for example a store integration. The note gives the reason. |
 | Failed | The email was not sent. The note says why. The Shipment shows a red alert and **Email Failed** in the list. The app tries again on the next days, up to the **Tries for a Failed Email** of EasyPost Settings (default 3), and the form shows the tries. A Shipment without an Email Address is not tried again until it has one, and it writes no Error Log. The **Send Tracking Email** button always works. |
 
 **When the email fails.**
@@ -187,21 +187,7 @@ The app can email the tracking to the customer once a day. The setup is in [Easy
 
 **An amended Shipment.** The amended Shipment has a new tracking number, so the customer gets a new email. It says that it replaces the earlier number. If the old Shipment was not sent before you cancelled it, the customer gets only one email.
 
-### 3.10 Tracking in Shopify
-
-For a Shopify order, the app sends the carrier, the tracking number and the tracking link to Shopify. Shopify then shows the order as **Fulfilled**. This runs every 5 minutes, after the label is bought.
-
-The **Shopify Fulfillment** field shows the result:
-
-| Value | Meaning |
-| --- | --- |
-| Sent | Shopify has the tracking. |
-| Skipped | The Shipment has no Shopify order, or no settings send tracking for it. |
-| Failed | Shopify refused an order. A comment on the Shipment gives the reason. |
-
-If a send failed, fix the cause, then click **Tools → Send Tracking to Shopify**. You can also click it to avoid the wait.
-
-### 3.11 A Label Made Elsewhere
+### 3.10 A Label Made Elsewhere
 
 Use this when the label is made outside ERPNext, for example on the carrier site with a customer's account.
 
@@ -210,7 +196,7 @@ Use this when the label is made outside ERPNext, for example on the carrier site
 3. Select the **Carrier** and enter the **Tracking Number**.
 4. Click **Add Label**.
 
-EasyPost then tracks the parcel. The Shipment becomes **Booked**, and **Completed** when the parcel is delivered. Shopify gets the tracking. **Print Shipping Label** is not available, because EasyPost has no label for it.
+EasyPost then tracks the parcel. The Shipment becomes **Booked**, and **Completed** when the parcel is delivered. **Print Shipping Label** is not available, because EasyPost has no label for it.
 
 ## 4. Change or Cancel a Shipment
 
@@ -249,8 +235,6 @@ An amended Shipment starts without a label. **Compare Rates** warns you if the c
 
 After a cancel, the app removes the carrier and the tracking from the Delivery Notes that still show this label.
 
-**Shopify:** if Shopify already has the tracking number, the new label does not replace it. Change the tracking in Shopify by hand.
-
 **A label made elsewhere** cannot be refunded here. Cancel it on the carrier site.
 
 ## 5. Returns
@@ -259,7 +243,7 @@ The app does not handle returns. It makes no return label, and it does not follo
 
 1. Make a **Sales Return** from the Delivery Note. This puts the stock back.
 2. Make the return label on the carrier site.
-3. Do the refund to the customer in Shopify or the payment tool.
+3. Do the refund to the customer in your sales channel or payment tool.
 
 Do not make a Shipment from a Sales Return.
 
@@ -271,7 +255,7 @@ Some customers pay for the shipping with their own carrier account. **Bill Shipp
 
 - Stock is already deducted when the Delivery Note is submitted, before the Shipment is created.
 - The app writes the carrier and the tracking to the Delivery Notes of the Shipment.
-- Shopify orders get their tracking from Shopify. Other orders get a tracking email from the app, once a day (section 3.9).
+- Customers get a tracking email from the app, once a day (section 3.9), unless another app emails them itself.
 - Every call to EasyPost is in the **EasyPost Log**, linked to the Shipment.
 - A Pallet shipment cannot be booked with EasyPost.
 
@@ -308,4 +292,3 @@ Some customers pay for the shipping with their own carrier account. **Bill Shipp
   - The form lists each item with its quantity, weight and amount from the Delivery Note. It is signed in the name of the pickup contact.
   - Only USPS quotes for these addresses.
 - The tracking email is sent once for each tracking number. Use **Tools → Send Tracking Email** to send it again.
-- The Shopify tracking is sent for Shopify orders only.

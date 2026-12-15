@@ -137,7 +137,7 @@ The label also needs a phone that starts with `+`. Enter it on the pickup Addres
 
 Open the **Customers** tab.
 
-The app can email the tracking of each Shipment to the customer, once a day. Shopify orders are not sent, because Shopify emails its own customers.
+The app can email the tracking of each Shipment to the customer, once a day. A Shipment is not sent when another app emails that customer itself, for example a store integration.
 
 1. Find the **Tracking Emails** section.
 2. Tick **Send Tracking Emails**.
@@ -237,7 +237,7 @@ These records are not on the settings page. Make them once.
 | Parcel Service | One for each carrier. The sync makes them. |
 | Parcel Service Type | One for each service of a carrier, for example FedEx Ground. **Sync Carrier Accounts** adds them, and **Compare Rates** and **Estimate Shipping** add a service that they quote and that is missing (see 5.2). You add one by hand only for a service that EasyPost has not given yet. Tick **Show in Preferred Services List** for the services that you use most. They show first in the rate list. Disable a service to hide it from the rates and from the **Shipping Service** field. If no type is enabled, the rate list shows every service of the enabled accounts. |
 | Parcel Template | One for each standard box: the name, the length, the width, the height and the weight of the empty box. You can import templates from a spreadsheet. |
-| Address | Tick **Is Residential** on home delivery addresses. Enter a phone that starts with `+` on the pickup Address. Enter the **First Name**, **Last Name** and **Company** of the person and the company that receive the parcel. The Shipping Label uses them for Name and Attention. Shopify orders fill them. |
+| Address | Tick **Is Residential** on home delivery addresses. Enter a phone that starts with `+` on the pickup Address. Enter the **First Name**, **Last Name** and **Company** of the person and the company that receive the parcel. The Shipping Label uses them for Name and Attention. |
 | Customer Shipping Account | One for each carrier account of a customer that pays for its own shipping: the customer, the carrier, the account number and its billing postal code. Add them by hand or with **Data Import**. See [Customer Shipping Accounts](easypost-customer-shipping-accounts.md). |
 
 ## 7. Logs

@@ -32,10 +32,10 @@ The **Shipping Label** section is what the TO part of the label shows. When you 
 | Attention | The **First Name** and **Last Name** of the Shipping Address. Without them, the name of the Contact | The person who receives the parcel |
 | Address Line 1, Address Line 2 | The lines of the Shipping Address | The street |
 | City, State, ZIP, Country | The Shipping Address | The city, state, ZIP and country |
-| Phone | The phone of the Contact, else of the Address. On a Shopify order, the Shopify shipping phone | The phone of the receiver |
+| Phone | The phone of the Contact, else of the Address | The phone of the receiver |
 | Email | The email of the Contact, else of the Address | The carrier can send delivery notices to it |
 
-The **Address** has the fields **First Name**, **Last Name** and **Company**, below its title. They are the person and the company that the parcel goes to. A Shopify order fills them from the Ship To of the order. Fill them in for an address that you add by hand when the label needs a company or a person that is not the customer or the Contact. When you change them on the Address, a draft takes the new values on its next save, or when you select the Shipping Address again.
+The **Address** has the fields **First Name**, **Last Name** and **Company**, below its title. They are the person and the company that the parcel goes to. A store integration can fill them from the ship-to of an order. Fill them in for an address that you add by hand when the label needs a company or a person that is not the customer or the Contact. When you change them on the Address, a draft takes the new values on its next save, or when you select the Shipping Address again.
 
 The **Label References** are empty. Fill them in when the customer needs them:
 

@@ -87,7 +87,7 @@ In **EasyPost Settings**, on the **Customers** tab, select **If the Customer's A
 2. Open the Shipment, and click **Tools → Add Label Made Elsewhere**.
 3. Enter the carrier and the tracking number.
 
-The Shipment then tracks the parcel, and sends the tracking to Shopify.
+The Shipment then tracks the parcel.
 
 ## 6. System Behavior
 
