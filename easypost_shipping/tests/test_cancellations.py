@@ -227,15 +227,6 @@ class TestAfterTheCancel(CancelCase):
 
 		self.assertIn("carrier site", msgprint.call_args_list[0].args[0])
 
-	def test_the_user_is_warned_when_shopify_has_the_tracking(self):
-		shipment = make_booked_shipment()
-		shipment.shopify_fulfillments = "#1001: gid://shopify/Fulfillment/1"
-
-		with patch("frappe.msgprint") as msgprint:
-			cancellations.on_cancel(shipment)
-
-		self.assertTrue(any("Shopify already has" in call.args[0] for call in msgprint.call_args_list))
-
 
 class TestOldLabelWarning(CancelCase):
 	def amended_from(self, **values):

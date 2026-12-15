@@ -56,15 +56,6 @@ def on_cancel(doc, method=None):
 		).format(frappe.bold(escape_html(doc.awb_number or doc.shipment_id)))
 	frappe.msgprint(message, indicator="orange", alert=True)
 
-	if doc.get("shopify_fulfillments"):
-		frappe.msgprint(
-			_("Shopify already has the tracking number {0}. Change it in Shopify.").format(
-				frappe.bold(escape_html(doc.awb_number or ""))
-			),
-			indicator="orange",
-			alert=True,
-		)
-
 
 def warn_about_old_label(doc):
 	"""An amended Shipment starts without a label. Remind the user of the label of the cancelled one."""
