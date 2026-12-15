@@ -53,3 +53,9 @@ jspm_packages/
 
 # Aider AI Chat
 .aider*
+
+# Reference clone of erpnext_shipping (architecture reference only, not part of this app)
+/erpnext-shipping/
+
+# Local instructions for Claude Code
+CLAUDE.md

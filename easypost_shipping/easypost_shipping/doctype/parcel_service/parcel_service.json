@@ -1,0 +1,82 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:parcel_service_name",
+ "creation": "2020-07-23 10:35:38.211715",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "parcel_service_name",
+  "parcel_service_code",
+  "url_reference",
+  "receiver_billing"
+ ],
+ "fields": [
+  {
+   "fieldname": "parcel_service_name",
+   "fieldtype": "Data",
+   "label": "Parcel Service Name",
+   "unique": 1
+  },
+  {
+   "fieldname": "parcel_service_code",
+   "fieldtype": "Data",
+   "label": "Parcel Service Code"
+  },
+  {
+   "fieldname": "url_reference",
+   "fieldtype": "Data",
+   "label": "URL Reference"
+  },
+  {
+   "default": "0",
+   "description": "Labels of this carrier can be billed to the account number of a customer. Tick it only after EasyPost confirms it for the carrier, and after a test label shows on the customer's invoice.",
+   "fieldname": "receiver_billing",
+   "fieldtype": "Check",
+   "label": "Customers Can Pay With Their Own Account"
+  }
+ ],
+ "links": [],
+ "modified": "2026-10-15 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Easypost Shipping",
+ "name": "Parcel Service",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Sales User"
+  },
+  {
+   "read": 1,
+   "role": "Sales Manager"
+  },
+  {
+   "read": 1,
+   "role": "Stock User"
+  },
+  {
+   "read": 1,
+   "role": "Stock Manager"
+  }
+ ],
+ "quick_entry": 1,
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

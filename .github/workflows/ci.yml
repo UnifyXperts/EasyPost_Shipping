@@ -1,21 +1,32 @@
-name: CI
+# Server tests on every pull request, as the CI of a Frappe app does.
+# A fresh bench with Frappe and ERPNext (version-16), a new site, this app, and its tests. The before_tests
+# hook of the app completes the setup wizard with the company that the tests use (tests/bootstrap.py).
+# The tests mock every EasyPost call, so no EasyPost key is needed.
+name: Server Tests
 
+# A pull request runs the checks once. A push runs them only on version-16, the branch that is deployed, so a
+# push to the head branch of an open pull request does not start a second run.
 on:
-  push:
-    branches:
-      - version-16
   pull_request:
+  push:
+    branches: [version-16]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
-  group: version-16-easypost_shipping-${{ github.event.number }}
+  group: server-tests-${{ github.event.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   tests:
+    name: Server Tests
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-    name: Server
+    timeout-minutes: 60
+    env:
+      FRAPPE_BRANCH: version-16
+      ERPNEXT_BRANCH: version-16
 
     services:
       redis-cache:
@@ -29,77 +40,59 @@ jobs:
       mariadb:
         image: mariadb:11.8
         env:
-          MYSQL_ROOT_PASSWORD: root
+          MARIADB_ROOT_PASSWORD: root
         ports:
           - 3306:3306
-        options: --health-cmd="mariadb-admin ping" --health-interval=5s --health-timeout=2s --health-retries=3
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
 
     steps:
       - name: Clone
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
-      - name: Find tests
-        run: |
-          echo "Finding tests"
-          grep -rn "def test" > /dev/null
-
-      - name: Setup Python
-        uses: actions/setup-python@v6
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.14'
+          python-version: "3.14"
 
-      - name: Setup Node
-        uses: actions/setup-node@v6
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
-          check-latest: true
 
       - name: Cache pip
         uses: actions/cache@v4
         with:
           path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('**/*requirements.txt', '**/pyproject.toml', '**/setup.py', '**/setup.cfg') }}
-          restore-keys: |
-            ${{ runner.os }}-pip-
-            ${{ runner.os }}-
+          key: pip-${{ hashFiles('pyproject.toml') }}
+          restore-keys: pip-
 
-      - name: Get yarn cache directory path
-        id: yarn-cache-dir-path
-        run: 'echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT'
-
-      - uses: actions/cache@v4
-        id: yarn-cache
-        with:
-          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
-          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-yarn-
-
-      - name: Install MariaDB Client
+      - name: Install the MariaDB client
         run: |
-          sudo apt update
-          sudo apt-get install mariadb-client
+          sudo apt-get update
+          sudo apt-get install -y mariadb-client
 
-      - name: Setup
+      - name: Set up the bench
         run: |
           pip install frappe-bench
-          bench init --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
+          bench init --skip-redis-config-generation --skip-assets \
+            --frappe-branch "$FRAPPE_BRANCH" --python "$(which python)" ~/frappe-bench
+          mariadb --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL character_set_server = 'utf8mb4'"
+          mariadb --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL collation_server = 'utf8mb4_unicode_ci'"
 
-      - name: Install
+      - name: Install the apps
         working-directory: /home/runner/frappe-bench
+        env:
+          CI: "Yes"
         run: |
-          bench get-app easypost_shipping $GITHUB_WORKSPACE
+          bench get-app --skip-assets --branch "$ERPNEXT_BRANCH" erpnext
+          bench get-app --skip-assets easypost_shipping "$GITHUB_WORKSPACE"
           bench setup requirements --dev
-          bench new-site --db-root-password root --admin-password admin test_site
-          bench --site test_site install-app easypost_shipping
-          bench build
-        env:
-          CI: 'Yes'
-
-      - name: Run Tests
-        working-directory: /home/runner/frappe-bench
-        run: |
+          bench new-site test_site --db-host 127.0.0.1 --db-root-password root --admin-password admin
+          bench --site test_site install-app erpnext easypost_shipping
           bench --site test_site set-config allow_tests true
-          bench --site test_site run-tests --app easypost_shipping
-        env:
-          TYPE: server
+
+      - name: Run the tests
+        working-directory: /home/runner/frappe-bench
+        run: bench --site test_site run-tests --app easypost_shipping

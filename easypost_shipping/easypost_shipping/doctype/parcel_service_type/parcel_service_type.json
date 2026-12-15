@@ -1,0 +1,119 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format: {parcel_service} - {parcel_service_type}",
+ "creation": "2020-07-23 10:47:43.794083",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "parcel_service",
+  "parcel_service_type",
+  "description",
+  "section_break_4",
+  "parcel_service_type_alias",
+  "column_break_6",
+  "section_break_7",
+  "show_in_preferred_services_list"
+ ],
+ "fields": [
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled",
+   "description": "Only enabled services are offered. Parcel Service Type must be the EasyPost service code, e.g. FEDEX_GROUND."
+  },
+  {
+   "fieldname": "parcel_service",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Parcel Service",
+   "options": "Parcel Service",
+   "reqd": 1,
+   "description": "Must match the EasyPost carrier name, e.g. FedEx, UPS, USPS"
+  },
+  {
+   "fieldname": "parcel_service_type",
+   "fieldtype": "Data",
+   "label": "Parcel Service Type",
+   "reqd": 1,
+   "set_only_once": 1,
+   "description": "EasyPost service code, e.g. FEDEX_GROUND, Ground, GroundAdvantage"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "section_break_4",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "parcel_service_type_alias",
+   "fieldtype": "Table",
+   "label": "Parcel Service Type Alias",
+   "options": "Parcel Service Type Alias"
+  },
+  {
+   "fieldname": "column_break_6",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_7",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "show_in_preferred_services_list",
+   "fieldtype": "Check",
+   "label": "Show in Preferred Services List"
+  }
+ ],
+ "links": [],
+ "modified": "2026-10-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Easypost Shipping",
+ "name": "Parcel Service Type",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Sales User"
+  },
+  {
+   "read": 1,
+   "role": "Sales Manager"
+  },
+  {
+   "read": 1,
+   "role": "Stock User"
+  },
+  {
+   "read": 1,
+   "role": "Stock Manager"
+  }
+ ],
+ "quick_entry": 1,
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

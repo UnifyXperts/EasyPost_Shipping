@@ -1,0 +1,24 @@
+{
+ "app": "easypost_shipping",
+ "creation": "2026-10-13 12:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Dock",
+ "idx": 0,
+ "items": [
+  {
+   "added": 1,
+   "hidden": 0,
+   "icon": "easypost-shipping-soft",
+   "link_to": "Easypost Shipping",
+   "link_type": "Sidebar",
+   "title": "EasyPost Shipping"
+  }
+ ],
+ "modified": "2026-10-15 16:00:00.000000",
+ "modified_by": "Administrator",
+ "mount_on": "erpnext",
+ "name": "easypost_shipping",
+ "owner": "Administrator",
+ "standard": 1,
+ "user": ""
+}

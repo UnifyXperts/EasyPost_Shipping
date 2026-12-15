@@ -4,3 +4,12 @@
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
+easypost_shipping.patches.set_default_label_size
+easypost_shipping.patches.update_tracking_statuses
+easypost_shipping.patches.complete_delivered_shipments
+easypost_shipping.patches.move_items_to_items_table
+easypost_shipping.patches.fill_delivery_phone
+easypost_shipping.patches.rename_ship_to_label_fields
+easypost_shipping.patches.link_shipment_sales_order
+easypost_shipping.patches.add_home_delivery_to_fedex_ground
+easypost_shipping.patches.record_invoice_shipping_split
