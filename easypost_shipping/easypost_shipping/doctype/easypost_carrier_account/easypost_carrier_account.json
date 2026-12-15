@@ -1,0 +1,67 @@
+{
+ "actions": [],
+ "creation": "2026-09-30 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "carrier",
+  "carrier_account_id",
+  "description",
+  "billing_type"
+ ],
+ "fields": [
+  {
+   "columns": 1,
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled"
+  },
+  {
+   "columns": 2,
+   "fieldname": "carrier",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Carrier",
+   "read_only": 1
+  },
+  {
+   "columns": 3,
+   "fieldname": "carrier_account_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Carrier Account ID",
+   "read_only": 1
+  },
+  {
+   "columns": 4,
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Description",
+   "read_only": 1
+  },
+  {
+   "description": "carrier is your own account. easypost is an account that EasyPost provides. Click Sync Carrier Accounts to fill it.",
+   "fieldname": "billing_type",
+   "fieldtype": "Data",
+   "label": "Billing Type",
+   "read_only": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-10-15 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Easypost Shipping",
+ "name": "EasyPost Carrier Account",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

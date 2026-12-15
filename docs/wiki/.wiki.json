@@ -1,0 +1,8 @@
+{
+	"sidebar": [
+		{ "EasyPost Settings": "easypost-settings.md" },
+		{ "Quotation and Sales Order": "easypost-sales-order.md" },
+		{ "Shipment": "easypost-shipment.md" },
+		{ "Customer Shipping Accounts": "easypost-customer-shipping-accounts.md" }
+	]
+}

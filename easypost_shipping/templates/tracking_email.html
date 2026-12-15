@@ -1,0 +1,57 @@
+<div style="margin:0;padding:24px 12px;background:#f8f8f8;font-family:Arial,Helvetica,sans-serif;color:#171717;">
+	<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;">
+		<tr>
+			<td style="padding:0 4px 16px 4px;">
+				{% if company_logo_url %}
+				<img src="{{ company_logo_url | e }}" alt="{{ company_name | e }}" height="48" style="height:48px;border-radius:12px;vertical-align:middle;">
+				{% endif %}
+				<span style="font-size:16px;font-weight:bold;vertical-align:middle;margin-left:8px;">{{ company_name | e }}</span>
+			</td>
+		</tr>
+		<tr>
+			<td style="background:#ffffff;border-radius:16px;padding:28px;">
+				<h1 style="margin:0 0 12px 0;font-size:22px;line-height:28px;">Your order has shipped</h1>
+				<p style="margin:0 0 16px 0;font-size:15px;line-height:22px;">
+					Hello {{ customer_name | e }}, your order {{ (sales_orders or doc.name) | e }} is on its way{% if carrier %} with {{ carrier | e }}{% endif %}.
+				</p>
+				{% if previous_tracking %}
+				<p style="margin:0 0 16px 0;font-size:15px;line-height:22px;">This replaces the earlier tracking number {{ previous_tracking | e }}.</p>
+				{% endif %}
+
+				{% for parcel in tracking %}
+				<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8f8f8;border-radius:12px;margin:0 0 12px 0;">
+					<tr>
+						<td style="padding:14px 16px;font-size:14px;line-height:20px;">
+							<span style="color:#525252;">Tracking number</span><br>
+							<strong style="font-size:16px;">{{ parcel.number | e }}</strong>
+						</td>
+						{% if parcel.url %}
+						<td align="right" style="padding:14px 16px;">
+							<a href="{{ parcel.url | e }}" style="display:inline-block;background:#171717;color:#ffffff;text-decoration:none;font-size:14px;font-weight:bold;padding:10px 18px;border-radius:10px;">Track Package</a>
+						</td>
+						{% endif %}
+					</tr>
+				</table>
+				{% endfor %}
+
+				{% if items %}
+				<p style="margin:20px 0 8px 0;font-size:14px;font-weight:bold;">In this shipment</p>
+				<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;line-height:20px;">
+					{% for item in items %}
+					<tr>
+						<td style="padding:8px 0;border-top:1px solid #ededed;">{{ (item.item_name or item.item_code) | e }}</td>
+						<td align="right" style="padding:8px 0;border-top:1px solid #ededed;white-space:nowrap;">{{ item.qty | e }}{% if item.uom %} {{ item.uom | e }}{% endif %}</td>
+					</tr>
+					{% endfor %}
+				</table>
+				{% endif %}
+			</td>
+		</tr>
+		<tr>
+			<td style="padding:16px 4px 0 4px;font-size:12px;line-height:18px;color:#525252;">
+				Questions? Reply to this email{% if company_email %} or write to {{ company_email | e }}{% endif %}.
+				{% if company_website %}<br><a href="{{ company_website | e }}" style="color:#525252;">{{ company_website | e }}</a>{% endif %}
+			</td>
+		</tr>
+	</table>
+</div>

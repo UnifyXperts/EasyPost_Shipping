@@ -1,0 +1,380 @@
+{
+ "actions": [],
+ "creation": "2026-09-25 22:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "connection_tab",
+  "account_section",
+  "enabled",
+  "account_column",
+  "use_test_environment",
+  "keys_section",
+  "test_api_key",
+  "keys_column",
+  "production_api_key",
+  "webhook_section",
+  "webhook_url",
+  "webhook_column",
+  "webhook_secret",
+  "shipping_tab",
+  "carriers_section",
+  "carrier_accounts",
+  "parcels_section",
+  "parcel_weight_uom",
+  "parcel_length_uom",
+  "parcels_column",
+  "box_tare_weight",
+  "labels_section",
+  "label_size",
+  "labels_column",
+  "default_pickup_contact",
+  "military_section",
+  "military_shipping_enabled",
+  "shipping_charges_section",
+  "add_shipping_charges",
+  "shipping_markup_percent",
+  "shipping_charges_column",
+  "shipping_charge_account",
+  "shipping_split_method",
+  "credit_shipping_on_returns",
+  "customers_tab",
+  "tracking_emails_section",
+  "send_tracking_emails",
+  "tracking_email_time",
+  "tracking_emails_column",
+  "tracking_email_template",
+  "tracking_email_lookback_days",
+  "tracking_email_max_tries",
+  "tracking_emails_last_run",
+  "customer_accounts_section",
+  "bill_customer_accounts",
+  "customer_accounts_column",
+  "customer_account_fallback"
+ ],
+ "fields": [
+  {
+   "fieldname": "connection_tab",
+   "fieldtype": "Tab Break",
+   "label": "Connection"
+  },
+  {
+   "description": "Turn EasyPost on, and choose the test or the production environment.",
+   "fieldname": "account_section",
+   "fieldtype": "Section Break",
+   "label": "EasyPost Account"
+  },
+  {
+   "default": "0",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "account_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "use_test_environment",
+   "fieldtype": "Check",
+   "label": "Use Test Environment"
+  },
+  {
+   "description": "The key of the chosen environment is required. Use the test key with Use Test Environment.",
+   "fieldname": "keys_section",
+   "fieldtype": "Section Break",
+   "label": "API Keys"
+  },
+  {
+   "description": "The test key starts with EZTK.",
+   "fieldname": "test_api_key",
+   "fieldtype": "Password",
+   "label": "Test API Key",
+   "mandatory_depends_on": "eval:doc.enabled && doc.use_test_environment"
+  },
+  {
+   "fieldname": "keys_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "production_api_key",
+   "fieldtype": "Password",
+   "label": "Production API Key",
+   "mandatory_depends_on": "eval:doc.enabled && !doc.use_test_environment"
+  },
+  {
+   "description": "In the EasyPost dashboard, add a webhook with this URL and the secret below. EasyPost then sends tracking changes at once, and the Shipment updates in a minute. The daily job stays as a backup.",
+   "fieldname": "webhook_section",
+   "fieldtype": "Section Break",
+   "label": "Tracking Webhook"
+  },
+  {
+   "fieldname": "webhook_url",
+   "fieldtype": "Data",
+   "is_virtual": 1,
+   "label": "Webhook URL",
+   "read_only": 1
+  },
+  {
+   "fieldname": "webhook_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "The same secret as on the EasyPost webhook. Events without a valid signature are refused.",
+   "fieldname": "webhook_secret",
+   "fieldtype": "Password",
+   "label": "Webhook Secret"
+  },
+  {
+   "fieldname": "shipping_tab",
+   "fieldtype": "Tab Break",
+   "label": "Shipping"
+  },
+  {
+   "description": "Only enabled accounts are rated. Leave the table empty to rate every account on the EasyPost account.",
+   "fieldname": "carriers_section",
+   "fieldtype": "Section Break",
+   "label": "Carrier Accounts"
+  },
+  {
+   "fieldname": "carrier_accounts",
+   "fieldtype": "Table",
+   "label": "Carrier Accounts",
+   "options": "EasyPost Carrier Account"
+  },
+  {
+   "fieldname": "parcels_section",
+   "fieldtype": "Section Break",
+   "label": "Parcels"
+  },
+  {
+   "description": "Unit of Weight on Shipment Parcel rows",
+   "fieldname": "parcel_weight_uom",
+   "fieldtype": "Link",
+   "label": "Parcel Weight UOM",
+   "options": "UOM",
+   "reqd": 1
+  },
+  {
+   "description": "Unit of Length, Width and Height on Shipment Parcel rows",
+   "fieldname": "parcel_length_uom",
+   "fieldtype": "Link",
+   "label": "Parcel Length UOM",
+   "options": "UOM",
+   "reqd": 1
+  },
+  {
+   "fieldname": "parcels_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "description": "Weight of an empty box, in Parcel Weight UOM. Get Parcels adds it when the Shipment has no Parcel Template. With a Parcel Template, the template weight is the empty box.",
+   "fieldname": "box_tare_weight",
+   "fieldtype": "Float",
+   "label": "Box Tare Weight"
+  },
+  {
+   "fieldname": "labels_section",
+   "fieldtype": "Section Break",
+   "label": "Labels and Pickup"
+  },
+  {
+   "default": "4x6",
+   "description": "Size of each parcel label. Print Shipping Label opens one PDF with a page of this size per parcel. Use 4x6 for a thermal label printer. Labels already bought keep their size.",
+   "fieldname": "label_size",
+   "fieldtype": "Select",
+   "label": "Label Size",
+   "options": "4x6\n4x8\n8.5x11",
+   "reqd": 1
+  },
+  {
+   "fieldname": "labels_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Every new Shipment that picks up from the company gets this contact. ERPNext sets the logged-in user otherwise. The contact needs a Full Name and an Email on the User, and a Phone, here or on the pickup Address.",
+   "fieldname": "default_pickup_contact",
+   "fieldtype": "Link",
+   "label": "Default Pickup Contact",
+   "options": "User"
+  },
+  {
+   "fieldname": "military_section",
+   "fieldtype": "Section Break",
+   "label": "Military Addresses"
+  },
+  {
+   "default": "0",
+   "description": "Allow rates and labels for a Shipment to a US military address (APO, FPO, DPO). The app then sends a customs form, and the Description of Content is required on such a Shipment. When this is off, Compare Rates refuses these addresses.",
+   "fieldname": "military_shipping_enabled",
+   "fieldtype": "Check",
+   "label": "Ship to US Military Addresses"
+  },
+  {
+   "description": "Charge the customer for shipping, as a row of Sales Taxes and Charges on the Shipping Charge Account.",
+   "fieldname": "shipping_charges_section",
+   "fieldtype": "Section Break",
+   "label": "Shipping Charges"
+  },
+  {
+   "default": "0",
+   "description": "Estimate Shipping on a draft Sales Order adds the shipping charge, after you confirm it. Each Delivery Note, and each invoice made from the Sales Order, gets its share of that charge.",
+   "fieldname": "add_shipping_charges",
+   "fieldtype": "Check",
+   "label": "Add Shipping Charges"
+  },
+  {
+   "default": "25",
+   "depends_on": "add_shipping_charges",
+   "description": "Added to the rate of the carrier. 25 charges 125% of the rate.",
+   "fieldname": "shipping_markup_percent",
+   "fieldtype": "Percent",
+   "label": "Shipping Markup"
+  },
+  {
+   "fieldname": "shipping_charges_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "add_shipping_charges",
+   "description": "The account of the shipping row. Use the Shipping Account Head of TaxJar Settings, so that TaxJar takes the charge as shipping.",
+   "fieldname": "shipping_charge_account",
+   "fieldtype": "Link",
+   "label": "Shipping Charge Account",
+   "mandatory_depends_on": "add_shipping_charges",
+   "options": "Account"
+  },
+  {
+   "default": "Prorate",
+   "depends_on": "add_shipping_charges",
+   "description": "How the charge of the Sales Order is shared when it is invoiced in parts. Prorate: each invoice gets the part of the order that it bills, by weight (by value when an item has no weight), and the invoice that completes the order gets what is left. Full on First Invoice: the first invoice gets the whole charge, and the next ones get what is left. The invoices of the order, together, never charge more than the charge of the Sales Order.",
+   "fieldname": "shipping_split_method",
+   "fieldtype": "Select",
+   "label": "Split Shipping Charge",
+   "options": "Prorate\nFull on First Invoice"
+  },
+  {
+   "default": "0",
+   "depends_on": "add_shipping_charges",
+   "description": "A credit note of returned items gives back their part of the shipping, by weight (by value when an item has no weight). Off: a return gives back no shipping.",
+   "fieldname": "credit_shipping_on_returns",
+   "fieldtype": "Check",
+   "label": "Credit Shipping on Returns"
+  },
+  {
+   "fieldname": "customers_tab",
+   "fieldtype": "Tab Break",
+   "label": "Customers"
+  },
+  {
+   "fieldname": "tracking_emails_section",
+   "fieldtype": "Section Break",
+   "label": "Tracking Emails"
+  },
+  {
+   "default": "0",
+   "description": "Every day at the time below, email each customer the tracking of the Shipments that were not emailed yet. A Shipment that another app emails itself, such as a store order, is skipped. Nothing is sent while Use Test Environment is on.",
+   "fieldname": "send_tracking_emails",
+   "fieldtype": "Check",
+   "label": "Send Tracking Emails"
+  },
+  {
+   "depends_on": "send_tracking_emails",
+   "description": "The time of the day, in the System Default Timezone.",
+   "fieldname": "tracking_email_time",
+   "fieldtype": "Time",
+   "label": "Send At",
+   "mandatory_depends_on": "send_tracking_emails"
+  },
+  {
+   "fieldname": "tracking_emails_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "send_tracking_emails",
+   "description": "Edit the text in Email Template. The default template is EasyPost Tracking Email.",
+   "fieldname": "tracking_email_template",
+   "fieldtype": "Link",
+   "label": "Tracking Email Template",
+   "mandatory_depends_on": "send_tracking_emails",
+   "options": "Email Template"
+  },
+  {
+   "default": "3",
+   "depends_on": "send_tracking_emails",
+   "description": "Only Shipments that changed in the last days are sent. Older Shipments are left alone.",
+   "fieldname": "tracking_email_lookback_days",
+   "fieldtype": "Int",
+   "label": "Look Back Days"
+  },
+  {
+   "default": "3",
+   "depends_on": "send_tracking_emails",
+   "description": "How many times the app tries to send the email of a Shipment when it fails, once a day. Then it stops, and the Send Tracking Email button still works. A Shipment without an Email Address is not tried again until it has one.",
+   "fieldname": "tracking_email_max_tries",
+   "fieldtype": "Int",
+   "label": "Tries for a Failed Email",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "tracking_emails_last_run",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "label": "Tracking Emails Last Run",
+   "read_only": 1
+  },
+  {
+   "fieldname": "customer_accounts_section",
+   "fieldtype": "Section Break",
+   "label": "Customer Shipping Accounts"
+  },
+  {
+   "default": "0",
+   "description": "Buy the label on your own carrier account, and bill the shipping to the customer's account. Tick \"Customers Can Pay With Their Own Account\" on each carrier that may do this, in Parcel Service. Leave this off to stop labels for these customers instead.",
+   "fieldname": "bill_customer_accounts",
+   "fieldtype": "Check",
+   "label": "Bill Customer Shipping Accounts"
+  },
+  {
+   "fieldname": "customer_accounts_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Block",
+   "depends_on": "bill_customer_accounts",
+   "description": "What to do when a Shipment is for a customer who pays, and the app cannot bill their account. Block stops the label. Warn asks the user to confirm a label on your account.",
+   "fieldname": "customer_account_fallback",
+   "fieldtype": "Select",
+   "label": "If the Customer's Account Cannot Be Billed",
+   "options": "Block\nWarn"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-11-12 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Easypost Shipping",
+ "name": "EasyPost Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 1,
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

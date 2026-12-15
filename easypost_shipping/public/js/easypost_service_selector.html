@@ -1,0 +1,49 @@
+<div class="easypost-rates">
+	<table class="table table-hover">
+		<thead>
+			<tr>
+				<th>{{ __("Carrier") }}</th>
+				<th>{{ __("Service") }}</th>
+				<th class="text-right">{{ __("Days") }}</th>
+				<th class="text-right">
+					{{ billed_to_customer ? __("Price (billed to the customer)") : __("Price") }}
+				</th>
+				<th class="easypost-rates__action"></th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for (var i = 0; i < services.length; i++) { %}
+				{% var service = services[i]; %}
+				<tr>
+					<td>{{ frappe.utils.escape_html(service.carrier) }}</td>
+					<td>
+						{{ frappe.utils.escape_html(service.service_name) }}
+						{% if (service.is_preferred) { %}
+							<span class="indicator-pill green">{{ __("Preferred") }}</span>
+						{% } %}
+					</td>
+					<td class="text-right">{{ service.delivery_days || "" }}</td>
+					<td class="text-right">{{ format_currency(service.total_price, service.currency, 2) }}</td>
+					<td class="easypost-rates__action text-right">
+						<button type="button" class="btn btn-xs btn-default" data-service-index="{{ i }}">
+							{{ __("Select") }}
+						</button>
+					</td>
+				</tr>
+			{% } %}
+		</tbody>
+	</table>
+</div>
+
+<style>
+	.easypost-rates {
+		overflow-x: auto;
+	}
+	.easypost-rates td,
+	.easypost-rates th {
+		vertical-align: middle;
+	}
+	.easypost-rates__action {
+		width: 88px;
+	}
+</style>

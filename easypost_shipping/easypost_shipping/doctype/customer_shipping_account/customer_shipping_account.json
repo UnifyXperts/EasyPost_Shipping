@@ -1,0 +1,144 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "autoname": "format:CSA-{#####}",
+ "creation": "2026-10-15 12:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "customer",
+  "carrier",
+  "account_number",
+  "last_digits",
+  "column_break_account",
+  "postal_code",
+  "country",
+  "is_default",
+  "disabled",
+  "title"
+ ],
+ "fields": [
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Customer",
+   "options": "Customer",
+   "reqd": 1
+  },
+  {
+   "fieldname": "carrier",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Carrier",
+   "options": "Parcel Service",
+   "reqd": 1
+  },
+  {
+   "fieldname": "account_number",
+   "fieldtype": "Password",
+   "label": "Account Number",
+   "reqd": 1
+  },
+  {
+   "fieldname": "last_digits",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Account Ending",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_account",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "The postal code of the address that the carrier has for this account.",
+   "fieldname": "postal_code",
+   "fieldtype": "Data",
+   "label": "Billing Postal Code",
+   "reqd": 1
+  },
+  {
+   "description": "Leave empty for the United States.",
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "label": "Billing Country",
+   "options": "Country"
+  },
+  {
+   "default": "0",
+   "description": "New Sales Orders, Delivery Notes and Shipments of this customer use this account.",
+   "fieldname": "is_default",
+   "fieldtype": "Check",
+   "label": "Default for This Customer"
+  },
+  {
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Title",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-11-12 11:25:03.499859",
+ "modified_by": "Administrator",
+ "module": "Easypost Shipping",
+ "name": "Customer Shipping Account",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Stock Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Sales User"
+  },
+  {
+   "read": 1,
+   "role": "Stock User"
+  }
+ ],
+ "quick_entry": 1,
+ "row_format": "Dynamic",
+ "search_fields": "customer,carrier,last_digits",
+ "show_title_field_in_link": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "title",
+ "track_changes": 1
+}
