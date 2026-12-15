@@ -13,12 +13,9 @@ frappe.ui.form.on("Delivery Note", {
 		if (!frm.doc.customer) return;
 
 		frappe
-			.xcall(
-				"easypost_shipping.easypost_shipping.customer_accounts.get_default_account",
-				{
-					customer: frm.doc.customer,
-				}
-			)
+			.xcall("easypost_shipping.easypost_shipping.customer_accounts.get_default_account", {
+				customer: frm.doc.customer,
+			})
 			.then((values) => frm.set_value(values));
 	},
 });

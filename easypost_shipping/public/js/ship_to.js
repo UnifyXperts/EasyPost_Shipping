@@ -142,10 +142,7 @@ if (!easypost_shipping.ship_to_handlers_added) {
 			},
 			[contact_field](frm) {
 				if (frm.doc[contact_field]) {
-					easypost_shipping.ship_to.fill_label(frm, [
-						"ship_to_phone",
-						"ship_to_email",
-					]);
+					easypost_shipping.ship_to.fill_label(frm, ["ship_to_phone", "ship_to_email"]);
 				}
 			},
 		});
