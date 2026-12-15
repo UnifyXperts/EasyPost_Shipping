@@ -3,7 +3,7 @@
 """A label that was made outside ERPNext, for example on the carrier site with the customer's account.
 
 EasyPost sells nothing here. The app asks EasyPost to track the code. The Shipment then books, tracks and
-completes as any other Shipment, and Shopify gets its tracking.
+completes as any other Shipment.
 """
 
 import re

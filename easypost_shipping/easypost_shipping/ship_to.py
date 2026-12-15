@@ -158,14 +158,7 @@ def get_fresh_values(doc) -> dict | None:
 	contact = get_contact(doc)
 	values = {field: address.get(source) or "" for field, source in ADDRESS_FIELDS.items()}
 	values["ship_to_name"], values["ship_to_attention"] = get_recipient(doc, address, contact)
-	# A Shopify order brings the phone of its shipping address (Shopify Integration, Sales Order only).
-	values["ship_to_phone"] = (
-		(doc.get("custom_shipping_phone") or "").strip()
-		or contact.get("phone")
-		or contact.get("mobile_no")
-		or address.get("phone")
-		or ""
-	)
+	values["ship_to_phone"] = contact.get("phone") or contact.get("mobile_no") or address.get("phone") or ""
 	values["ship_to_email"] = contact.get("email_id") or address.get("email_id") or ""
 	return values
 
@@ -174,7 +167,7 @@ def get_recipient(doc, address: dict, contact: dict) -> tuple[str, str]:
 	"""The Name and the Attention of the label.
 
 	An Address with a person or a company gives both: the company, else the person, is the Name, and the person is
-	the Attention. Shopify fills these fields from the Ship To of the order. Without them, the Name is the
+	the Attention. A store integration can fill these fields from the ship-to of an order. Without them, the Name is the
 	customer and the Attention is the Contact.
 	"""
 	person = join_names(address.get("first_name"), address.get("last_name"))

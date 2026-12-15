@@ -339,14 +339,6 @@ class TestFillShipTo(IntegrationTestCase):
 		self.assertEqual((order.ship_to_name, order.ship_to_phone), ("Kept Name", "+1 646 555 0100"))
 		self.assertEqual(order.ship_to_city, "Austin")
 
-	def test_the_shopify_shipping_phone_comes_first(self):
-		order = self.make_order(self.make_address())
-		order.custom_shipping_phone = "+1 737 555 0100"
-
-		ship_to.fill_ship_to(order)
-
-		self.assertEqual(order.ship_to_phone, "+1 737 555 0100")
-
 	def test_the_company_of_the_address_is_the_name_and_its_person_the_attention(self):
 		address = self.make_address(first_name="Maria", last_name="Lopez", company_name="Lopez Tools")
 		order = self.make_order(address)
