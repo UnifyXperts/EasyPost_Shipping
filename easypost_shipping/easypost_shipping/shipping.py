@@ -166,30 +166,12 @@ def create_shipment(
 def get_rate_request(shipment_doc, settings) -> tuple[dict, dict, list[dict]]:
 	"""What EasyPost needs for rates: the two addresses, and the parcels in ounces and inches."""
 	from_address, to_address = get_from_address(shipment_doc), get_to_address(shipment_doc)
-	check_no_customs_needed(from_address, to_address)
 	return (
 		from_address,
 		to_address,
 		payloads.get_parcel_list(
 			[p.as_dict() for p in shipment_doc.shipment_parcel], *settings.get_unit_factors()
 		),
-	)
-
-
-def check_no_customs_needed(from_address: dict, to_address: dict):
-	"""Stop before EasyPost does. It refuses these routes without customs details, and the app sends none."""
-	if not payloads.get_customs_reason(from_address, to_address):
-		return
-
-	frappe.throw(
-		_(
-			"The delivery address is in another country ({0}). The carrier needs customs details for it, and this app does not send them yet."
-		).format(frappe.bold(escape_html(to_address.get("country") or "")))
-		+ "<br><br>"
-		+ _(
-			"Book the label on the carrier site. Then click Tools > Add Label Made Elsewhere on this Shipment."
-		),
-		title=_("Customs Details Needed"),
 	)
 
 

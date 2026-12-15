@@ -58,6 +58,7 @@ def get_estimate_rates(doctype: str, name: str, parcel_template: str, boxes: int
 	)
 	if payloads.is_military_address(to_address):
 		customs.check_military_enabled()
+	order_customs = customs.get_order_customs(doc, from_address, to_address)
 
 	carrier = plan.account.carrier if plan.mode == MODE_CUSTOMER else None
 	account_ids = settings.get_own_account_ids(carrier) if carrier else settings.get_account_ids(None)
@@ -68,6 +69,7 @@ def get_estimate_rates(doctype: str, name: str, parcel_template: str, boxes: int
 		parcels=easypost_parcels,
 		account_ids=account_ids,
 		payment=plan.payment,
+		customs=order_customs,
 	)
 	if not easypost_object:
 		return []

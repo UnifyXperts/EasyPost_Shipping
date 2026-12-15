@@ -514,7 +514,7 @@
    "creation": "2026-11-03 14:10:56.791768",
    "default": "Merchandise",
    "depends_on": null,
-   "description": "What the goods are, for the customs form of a US military address. Choose Merchandise only for goods that are sold.",
+   "description": "What the goods are, for the customs form. Choose Merchandise only for goods that are sold.",
    "docstatus": 0,
    "dt": "Shipment",
    "fetch_from": null,

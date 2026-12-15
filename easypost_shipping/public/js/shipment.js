@@ -102,42 +102,71 @@ frappe.ui.form.on("Shipment", {
 		}
 	},
 
-	// The customs form of a US military address uses the Description of Content, so it is required there.
+	// The customs form of a route to another country or to a US military address uses the Description of
+	// Content, so it is required there. The server makes the same check on save (customs.check_customs_details).
 	set_customs_requirements: function (frm) {
 		if (frm.doc.docstatus !== 0) return;
 
-		const set_required = (military) => {
-			frm.set_df_property("customs_contents_type", "hidden", military ? 0 : 1);
-			frm.set_df_property("customs_contents_type", "reqd", military ? 1 : 0);
-			frm.set_df_property("customs_export_filing", "hidden", military ? 0 : 1);
-			frm.set_df_property("customs_export_filing", "reqd", military ? 1 : 0);
-			frm.set_df_property("description_of_content", "reqd", military ? 1 : 0);
+		const set_required = (needed, from_us) => {
+			frm.set_df_property("customs_contents_type", "hidden", needed ? 0 : 1);
+			frm.set_df_property("customs_contents_type", "reqd", needed ? 1 : 0);
+			frm.set_df_property("customs_export_filing", "hidden", needed ? 0 : 1);
+			// The EEL or PFC is for goods that leave the US.
+			frm.set_df_property("customs_export_filing", "reqd", needed && from_us ? 1 : 0);
+			frm.set_df_property("description_of_content", "reqd", needed ? 1 : 0);
 			frm.set_df_property(
 				"description_of_content",
 				"description",
-				military
+				needed
 					? __("The customs form uses this text as the description of each item.")
 					: ""
 			);
 		};
 		if (!frm.doc.delivery_address_name) return set_required(false);
 
+		const get_address = (name, fields) =>
+			name ? frappe.db.get_value("Address", name, fields) : Promise.resolve({ message: {} });
 		Promise.all([
-			frappe.xcall(`${CUSTOMS_METHODS}.military_enabled`),
-			frappe.db.get_value("Address", frm.doc.delivery_address_name, ["state", "city"]),
-		]).then(([enabled, r]) => {
-			const state = (r.message?.state || "").trim().toUpperCase();
-			const city = (r.message?.city || "").trim().toUpperCase();
+			frappe.xcall(`${CUSTOMS_METHODS}.customs_settings`),
+			get_address(frm.doc.delivery_address_name, ["state", "city", "country"]),
+			get_address(frm.doc.pickup_address_name, ["country"]),
+		]).then(([enabled, delivery, pickup]) => {
+			const to = delivery.message || {};
+			const state = (frm.doc.ship_to_state || to.state || "").trim().toUpperCase();
+			const city = (frm.doc.ship_to_city || to.city || "").trim().toUpperCase();
+			const to_country = frm.doc.ship_to_country || to.country;
+			const from_country = (pickup.message || {}).country;
+			const military =
+				["AA", "AE", "AP"].includes(state) ||
+				state.startsWith("ARMED FORCES") ||
+				["APO", "FPO", "DPO"].includes(city);
+			const international = Boolean(
+				to_country && from_country && to_country !== from_country
+			);
 			set_required(
-				enabled &&
-					(["AA", "AE", "AP"].includes(state) ||
-						state.startsWith("ARMED FORCES") ||
-						["APO", "FPO", "DPO"].includes(city))
+				military ? enabled.military : international ? enabled.international : false,
+				military || from_country === "United States"
 			);
 		});
 	},
 
 	delivery_address_name: function (frm) {
+		frm.events.set_customs_requirements(frm);
+	},
+
+	pickup_address_name: function (frm) {
+		frm.events.set_customs_requirements(frm);
+	},
+
+	ship_to_country: function (frm) {
+		frm.events.set_customs_requirements(frm);
+	},
+
+	ship_to_state: function (frm) {
+		frm.events.set_customs_requirements(frm);
+	},
+
+	ship_to_city: function (frm) {
 		frm.events.set_customs_requirements(frm);
 	},
 
