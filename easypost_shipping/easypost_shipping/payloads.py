@@ -85,10 +85,10 @@ def get_customs_info(
 
 
 def get_customs_reason(from_address: dict, to_address: dict) -> str | None:
-	"""Why this route needs customs details, or None. The app does not send customs details yet.
+	"""Why this route needs customs details, or None.
 
 	"international" is a delivery to another country. EasyPost says that a route between two countries needs
-	them. A US military address has its customs details made by shipping.get_customs.
+	them. customs.get_route also finds a US military address.
 	"""
 	if (to_address.get("country") or "").upper() != (from_address.get("country") or "").upper():
 		return "international"
