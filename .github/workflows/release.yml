@@ -19,6 +19,9 @@ jobs:
     # The bump commit has [skip ci], so this guard is a second safety.
     if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
     runs-on: ubuntu-latest
+    outputs:
+      released: ${{ steps.release.outputs.released }}
+      commit: ${{ steps.release.outputs.commit }}
     steps:
       - name: Get a token of the release app
         id: app-token
@@ -51,6 +54,7 @@ jobs:
           git fetch origin version-16
           after=$(git rev-parse origin/version-16)
           echo "released=$([ "$before" != "$after" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "commit=$after" >> "$GITHUB_OUTPUT"
 
       # The bump commit is only on version-16. Bring it to develop, so that develop shows the new version.
       - name: Merge version-16 into develop
@@ -71,3 +75,13 @@ jobs:
           gh pr create --base develop --head sync-version-16-to-develop \
             --title "chore: merge version-16 into develop" \
             --body "The release changed version-16. This pull request brings it to develop. The automatic merge had a conflict."
+
+  # Lists the new version in Frappe's app registry, which Pilot reads for get-app.
+  marketplace:
+    needs: release
+    if: needs.release.outputs.released == 'true'
+    uses: ./.github/workflows/marketplace.yml
+    with:
+      commit: ${{ needs.release.outputs.commit }}
+    secrets:
+      MARKETPLACE_PR_TOKEN: ${{ secrets.MARKETPLACE_PR_TOKEN }}
